@@ -330,20 +330,30 @@ begin
 end;
 
 function SubstituteOscalParams(const AProse: string; AParams: TDictionary<string, string>): string;
+var
+  Regex: TRegEx;
+  Match: TMatch;
+  Value: string;
+  Offset: Integer;
 begin
   Result := AProse;
   if (AParams = nil) or (AParams.Count = 0) or (AProse = '') then
     Exit;
-  Result := TRegEx.Replace(AProse, '\{\{\s*insert:\s*param,\s*([^}]+?)\s*\}\}',
-    function(const Match: TMatch): string
-    var
-      Value: string;
-    begin
-      if AParams.TryGetValue(Trim(Match.Groups[1].Value), Value) and (Value <> '') then
-        Result := Value
-      else
-        Result := Match.Value;
-    end);
+  Regex := TRegEx.Create('\{\{\s*insert:\s*param,\s*([^}]+?)\s*\}\}');
+  Result := '';
+  Offset := 1;
+  Match := Regex.Match(AProse);
+  while Match.Success do
+  begin
+    Result := Result + Copy(AProse, Offset, Match.Index - Offset);
+    if AParams.TryGetValue(Trim(Match.Groups[1].Value), Value) and (Value <> '') then
+      Result := Result + Value
+    else
+      Result := Result + Match.Value;
+    Offset := Match.Index + Match.Length;
+    Match := Match.NextMatch;
+  end;
+  Result := Result + Copy(AProse, Offset, MaxInt);
 end;
 
 function OscalControlText(AControl: TJSONObject; AParams: TDictionary<string, string>): string;
