@@ -16,6 +16,7 @@ type
     function ReplaceGrundschutzCatalog(const AImportResult: TGrundschutzImportResult;
       const ASourceXmlPath: string = ''): Boolean; override;
     function HasGrundschutzCatalog(const ACatalogVersion: string): Boolean; override;
+    function ActiveCatalogVersion: string; override;
     function LoadBausteine(AStandard: TStandardType; const ACatalogVersion: string): TArray<TBaustein>; override;
     function LoadRequirements(ABausteinDbId: Integer): TArray<TRequirement>; override;
     function LoadAllRequirements(AStandard: TStandardType; const ACatalogVersion: string): TArray<TRequirement>; override;
@@ -55,6 +56,11 @@ begin
   finally
     Doc.Free;
   end;
+end;
+
+function THttpCatalogRepository.ActiveCatalogVersion: string;
+begin
+  Result := '';
 end;
 
 function THttpCatalogRepository.HasGrundschutzCatalog(const ACatalogVersion: string): Boolean;

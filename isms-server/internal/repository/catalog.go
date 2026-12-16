@@ -37,7 +37,29 @@ func (s *Store) HasCatalog(ctx context.Context, catalogVersion string) (bool, er
 	return exists, err
 }
 
+func (s *Store) StandardForCatalogVersion(ctx context.Context, catalogVersion string) (string, error) {
+	var standard string
+	err := s.pool.QueryRow(ctx, `
+		SELECT standard FROM bausteine WHERE catalog_version = $1 LIMIT 1`, catalogVersion).Scan(&standard)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", nil
+	}
+	return standard, err
+}
+
 func (s *Store) ListBausteine(ctx context.Context, standard, catalogVersion string) ([]domain.Baustein, error) {
+	items, err := s.queryBausteine(ctx, standard, catalogVersion)
+	if err != nil || len(items) > 0 {
+		return items, err
+	}
+	resolved, err := s.StandardForCatalogVersion(ctx, catalogVersion)
+	if err != nil || resolved == "" || resolved == standard {
+		return items, nil
+	}
+	return s.queryBausteine(ctx, resolved, catalogVersion)
+}
+
+func (s *Store) queryBausteine(ctx context.Context, standard, catalogVersion string) ([]domain.Baustein, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT id, standard, external_id, title, COALESCE(group_name, ''), catalog_version
 		FROM bausteine
@@ -98,6 +120,18 @@ func (s *Store) ListRequirements(ctx context.Context, bausteinID int64) ([]domai
 }
 
 func (s *Store) ListRequirementsByCatalog(ctx context.Context, standard, catalogVersion string) ([]domain.Requirement, error) {
+	items, err := s.queryRequirementsByCatalog(ctx, standard, catalogVersion)
+	if err != nil || len(items) > 0 {
+		return items, err
+	}
+	resolved, err := s.StandardForCatalogVersion(ctx, catalogVersion)
+	if err != nil || resolved == "" || resolved == standard {
+		return items, nil
+	}
+	return s.queryRequirementsByCatalog(ctx, resolved, catalogVersion)
+}
+
+func (s *Store) queryRequirementsByCatalog(ctx context.Context, standard, catalogVersion string) ([]domain.Requirement, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT r.id, r.baustein_id, r.standard, r.external_id, r.baustein_external_id, r.title,
 		       COALESCE(r.text, ''), r.level, COALESCE(r.responsible_role, ''), r.withdrawn

@@ -1,7 +1,9 @@
 package catalog
 
 import (
+	"bytes"
 	"fmt"
+	"os"
 	"regexp"
 	"strings"
 
@@ -11,10 +13,12 @@ import (
 
 const (
 	StandardITGrundschutz = "IT-Grundschutz"
+	StandardGrundschutzPP = "Grundschutz++"
 	DefaultCatalogVersion = "2023"
 )
 
 type ImportResult struct {
+	Standard       string
 	CatalogVersion string
 	Bausteine      []domain.Baustein
 	Requirements   []domain.Requirement
@@ -23,18 +27,34 @@ type ImportResult struct {
 }
 
 var (
-	bausteinTitlePattern     = regexp.MustCompile(`^([A-Z]{2,4}(?:\.\d+)+)\s+(.+)$`)
-	requirementTitlePattern  = regexp.MustCompile(`^([A-Z]{2,4}(?:\.\d+)+\.A\d+)\s+(.+)$`)
-	levelMarkerPattern       = regexp.MustCompile(`\(([BSH])\)`)
-	rolePattern              = regexp.MustCompile(`\[([^\]]+)\]`)
-	htmlTagPattern           = regexp.MustCompile(`<[^>]+>`)
+	bausteinTitlePattern    = regexp.MustCompile(`^([A-Z]{2,4}(?:\.\d+)+)\s+(.+)$`)
+	requirementTitlePattern = regexp.MustCompile(`^([A-Z]{2,4}(?:\.\d+)+\.A\d+)\s+(.+)$`)
+	levelMarkerPattern      = regexp.MustCompile(`\(([BSH])\)`)
+	rolePattern             = regexp.MustCompile(`\[([^\]]+)\]`)
+	htmlTagPattern          = regexp.MustCompile(`<[^>]+>`)
 )
 
 func ImportFromFile(path string) ImportResult {
-	result := ImportResult{CatalogVersion: DefaultCatalogVersion}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return ImportResult{ErrorMessage: fmt.Sprintf("Datei konnte nicht gelesen werden: %s (%v)", path, err)}
+	}
+	if isJSONCatalog(raw) {
+		return importOSCAL(raw)
+	}
+	return importGrundschutzXML(raw, path)
+}
+
+func isJSONCatalog(raw []byte) bool {
+	trimmed := bytes.TrimSpace(bytes.TrimPrefix(raw, []byte{0xEF, 0xBB, 0xBF}))
+	return len(trimmed) > 0 && trimmed[0] == '{'
+}
+
+func importGrundschutzXML(raw []byte, path string) ImportResult {
+	result := ImportResult{Standard: StandardITGrundschutz, CatalogVersion: DefaultCatalogVersion}
 
 	doc := etree.NewDocument()
-	if err := doc.ReadFromFile(path); err != nil {
+	if err := doc.ReadFromBytes(raw); err != nil {
 		result.ErrorMessage = fmt.Sprintf("Datei konnte nicht gelesen werden: %s (%v)", path, err)
 		return result
 	}

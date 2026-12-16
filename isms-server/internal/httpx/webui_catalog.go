@@ -186,7 +186,7 @@ func (u *webUI) catalogImport(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxCatalogUploadBytes)
 	tmpPath, _, err := saveCatalogUpload(r)
 	if err != nil {
-		u.renderCatalog(w, r, "XML-Datei konnte nicht gelesen werden.")
+		u.renderCatalog(w, r, "Katalogdatei konnte nicht gelesen werden.")
 		return
 	}
 	defer os.Remove(tmpPath)

@@ -169,7 +169,7 @@ function BausteinFromJson(AObj: TJSONObject): TBaustein;
 begin
   FillChar(Result, SizeOf(Result), 0);
   Result.Id := AObj.GetValue<Integer>('id', 0);
-  Result.Standard := stITGrundschutz;
+  Result.Standard := StandardTypeFromString(JsonStringValue(AObj, 'standard'));
   Result.ExternalId := JsonStringValue(AObj, 'externalId');
   Result.Title := JsonStringValue(AObj, 'title');
   Result.GroupName := JsonStringValue(AObj, 'groupName');
@@ -181,7 +181,7 @@ begin
   FillChar(Result, SizeOf(Result), 0);
   Result.Id := AObj.GetValue<Integer>('id', 0);
   Result.BausteinDbId := AObj.GetValue<Integer>('bausteinId', 0);
-  Result.Standard := stITGrundschutz;
+  Result.Standard := StandardTypeFromString(JsonStringValue(AObj, 'standard'));
   Result.ExternalId := JsonStringValue(AObj, 'externalId');
   Result.BausteinExternalId := JsonStringValue(AObj, 'bausteinExternalId');
   Result.Title := JsonStringValue(AObj, 'title');

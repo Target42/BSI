@@ -44,9 +44,9 @@ int main(int argc, char *argv[])
     if (!context.ensureGrundschutzCatalog(AppPaths::defaultGrundschutzXml())) {
         const QString hint = context.isRemote()
                                  ? QObject::tr("Bitte den Katalog als Admin über "
-                                               "\"Datei → IT-Grundschutz XML importieren\" auf den Server laden.")
+                                               "\"Datei → Katalog importieren\" auf den Server laden.")
                                  : QObject::tr("Sie können den Katalog später über "
-                                               "\"Datei → IT-Grundschutz XML importieren\" laden.");
+                                               "\"Datei → Katalog importieren\" laden.");
         QMessageBox::warning(nullptr, QObject::tr("Katalog"),
                              QObject::tr("%1\n\n%2").arg(context.lastError(), hint));
     }

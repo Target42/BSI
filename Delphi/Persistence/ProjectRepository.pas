@@ -190,12 +190,9 @@ begin
   try
     Q.Connection := FConnection;
     Q.SQL.Text :=
-      'INSERT INTO requirement_assessments ' +
+      'INSERT OR REPLACE INTO requirement_assessments ' +
       '(project_id, target_object_id, requirement_id, status, note, responsible, due_date) ' +
-      'VALUES (:pid, :tid, :rid, :status, :note, :resp, :due) ' +
-      'ON CONFLICT(project_id, target_object_id, requirement_id) DO UPDATE SET ' +
-      'status = excluded.status, note = excluded.note, responsible = excluded.responsible, ' +
-      'due_date = excluded.due_date';
+      'VALUES (:pid, :tid, :rid, :status, :note, :resp, :due)';
     Q.ParamByName('pid').AsInteger := AAssessment.ProjectId;
     Q.ParamByName('tid').AsInteger := AAssessment.TargetObjectId;
     Q.ParamByName('rid').AsInteger := AAssessment.RequirementDbId;

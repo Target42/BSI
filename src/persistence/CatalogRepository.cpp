@@ -22,8 +22,17 @@ bool CatalogRepository::replaceGrundschutzCatalog(const GrundschutzImportResult 
         return false;
     }
 
+    const QString standard = importResult.bausteine.isEmpty()
+                                 ? standardTypeToString(StandardType::ITGrundschutz)
+                                 : standardTypeToString(importResult.bausteine.first().standard);
+
     QSqlQuery clearRequirements(m_db);
-    if (!clearRequirements.exec(QStringLiteral("DELETE FROM requirements"))) {
+    clearRequirements.prepare(QStringLiteral(
+        "DELETE FROM requirements WHERE baustein_id IN ("
+        "SELECT id FROM bausteine WHERE standard = ? AND catalog_version = ?)"));
+    clearRequirements.addBindValue(standard);
+    clearRequirements.addBindValue(importResult.catalogVersion);
+    if (!clearRequirements.exec()) {
         m_lastError = clearRequirements.lastError().text();
         m_db.rollback();
         return false;
@@ -32,7 +41,7 @@ bool CatalogRepository::replaceGrundschutzCatalog(const GrundschutzImportResult 
     QSqlQuery clearBausteine(m_db);
     clearBausteine.prepare(
         QStringLiteral("DELETE FROM bausteine WHERE standard = ? AND catalog_version = ?"));
-    clearBausteine.addBindValue(standardTypeToString(StandardType::ITGrundschutz));
+    clearBausteine.addBindValue(standard);
     clearBausteine.addBindValue(importResult.catalogVersion);
     if (!clearBausteine.exec()) {
         m_lastError = clearBausteine.lastError().text();
@@ -107,12 +116,23 @@ bool CatalogRepository::replaceGrundschutzCatalog(const GrundschutzImportResult 
     return true;
 }
 
+QString CatalogRepository::activeCatalogVersion() const
+{
+    QSqlQuery query(m_db);
+    query.prepare(QStringLiteral("SELECT value FROM catalog_meta WHERE key = ?"));
+    query.addBindValue(QStringLiteral("grundschutz_version"));
+    if (!query.exec() || !query.next())
+        return {};
+    const QString version = query.value(0).toString();
+    if (version.isEmpty() || !hasGrundschutzCatalog(version))
+        return {};
+    return version;
+}
+
 bool CatalogRepository::hasGrundschutzCatalog(const QString &catalogVersion) const
 {
     QSqlQuery query(m_db);
-    query.prepare(QStringLiteral(
-        "SELECT COUNT(*) FROM bausteine WHERE standard = ? AND catalog_version = ?"));
-    query.addBindValue(standardTypeToString(StandardType::ITGrundschutz));
+    query.prepare(QStringLiteral("SELECT COUNT(*) FROM bausteine WHERE catalog_version = ?"));
     query.addBindValue(catalogVersion);
     if (!query.exec() || !query.next())
         return false;
@@ -125,8 +145,13 @@ QList<Baustein> CatalogRepository::loadBausteine(StandardType standard, const QS
     QSqlQuery query(m_db);
     query.prepare(QStringLiteral(
         "SELECT id, external_id, title, group_name, catalog_version "
-        "FROM bausteine WHERE standard = ? AND catalog_version = ? "
+        "FROM bausteine WHERE catalog_version = ? "
+        "AND standard = COALESCE("
+        "(SELECT b2.standard FROM bausteine b2 WHERE b2.catalog_version = ? AND b2.standard = ? LIMIT 1), "
+        "(SELECT b3.standard FROM bausteine b3 WHERE b3.catalog_version = ? LIMIT 1)) "
         "ORDER BY external_id"));
+    query.addBindValue(catalogVersion);
+    query.addBindValue(catalogVersion);
     query.addBindValue(standardTypeToString(standard));
     query.addBindValue(catalogVersion);
 
@@ -168,14 +193,7 @@ QList<Requirement> CatalogRepository::loadRequirements(int bausteinDbId) const
         requirement.bausteinExternalId = query.value(3).toString();
         requirement.title = query.value(4).toString();
         requirement.text = query.value(5).toString();
-        requirement.level = RequirementLevel::Unknown;
-        const QString levelText = query.value(6).toString();
-        if (levelText == QStringLiteral("Basis"))
-            requirement.level = RequirementLevel::Basis;
-        else if (levelText == QStringLiteral("Standard"))
-            requirement.level = RequirementLevel::Standard;
-        else if (levelText == QStringLiteral("Erhöht"))
-            requirement.level = RequirementLevel::Erhoeht;
+        requirement.level = requirementLevelFromString(query.value(6).toString());
         requirement.responsibleRole = query.value(7).toString();
         requirement.withdrawn = query.value(8).toInt() != 0;
         requirements.append(requirement);
@@ -193,8 +211,13 @@ QList<Requirement> CatalogRepository::loadAllRequirements(StandardType standard,
         "r.responsible_role, r.withdrawn "
         "FROM requirements r "
         "JOIN bausteine b ON b.id = r.baustein_id "
-        "WHERE b.standard = ? AND b.catalog_version = ? "
+        "WHERE b.catalog_version = ? "
+        "AND b.standard = COALESCE("
+        "(SELECT b2.standard FROM bausteine b2 WHERE b2.catalog_version = ? AND b2.standard = ? LIMIT 1), "
+        "(SELECT b3.standard FROM bausteine b3 WHERE b3.catalog_version = ? LIMIT 1)) "
         "ORDER BY r.external_id"));
+    query.addBindValue(catalogVersion);
+    query.addBindValue(catalogVersion);
     query.addBindValue(standardTypeToString(standard));
     query.addBindValue(catalogVersion);
 
@@ -210,13 +233,7 @@ QList<Requirement> CatalogRepository::loadAllRequirements(StandardType standard,
         requirement.bausteinExternalId = query.value(3).toString();
         requirement.title = query.value(4).toString();
         requirement.text = query.value(5).toString();
-        const QString levelText = query.value(6).toString();
-        if (levelText == QStringLiteral("Basis"))
-            requirement.level = RequirementLevel::Basis;
-        else if (levelText == QStringLiteral("Standard"))
-            requirement.level = RequirementLevel::Standard;
-        else if (levelText == QStringLiteral("Erhöht"))
-            requirement.level = RequirementLevel::Erhoeht;
+        requirement.level = requirementLevelFromString(query.value(6).toString());
         requirement.responsibleRole = query.value(7).toString();
         requirement.withdrawn = query.value(8).toInt() != 0;
         requirements.append(requirement);

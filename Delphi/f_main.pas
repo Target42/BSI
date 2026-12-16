@@ -731,10 +731,10 @@ begin
   if not FContext.EnsureGrundschutzCatalog(DefaultGrundschutzXml) then
   begin
     if FContext.IsRemote then
-      CatalogHint := 'Bitte den Katalog als Admin '#252'ber "Datei '#8594' IT-Grundschutz XML importieren" ' +
+      CatalogHint := 'Bitte den Katalog als Admin '#252'ber "Datei '#8594' Katalog importieren" ' +
         'auf den Server laden.'
     else
-      CatalogHint := 'Sie k'#246'nnen den Katalog sp'#228'ter '#252'ber "Datei '#8594' IT-Grundschutz XML importieren" laden.';
+      CatalogHint := 'Sie k'#246'nnen den Katalog sp'#228'ter '#252'ber "Datei '#8594' Katalog importieren" laden.';
     MessageDlg(FContext.LastError + sLineBreak + sLineBreak + CatalogHint, mtWarning, [mbOK], 0);
   end;
 
@@ -2493,7 +2493,7 @@ var
 begin
   Dlg := TOpenDialog.Create(Self);
   try
-    Dlg.Filter := 'XML-Dateien (*.xml)|*.xml|Alle Dateien (*.*)|*.*';
+    Dlg.Filter := 'Katalogdateien (*.xml;*.json)|*.xml;*.json|XML-Dateien (*.xml)|*.xml|JSON-Dateien (*.json)|*.json';
     Dlg.FileName := DefaultGrundschutzXml;
     if not Dlg.Execute then
       Exit;

@@ -31,6 +31,11 @@ bool HttpCatalogRepository::replaceGrundschutzCatalog(const GrundschutzImportRes
     return true;
 }
 
+QString HttpCatalogRepository::activeCatalogVersion() const
+{
+    return {};
+}
+
 bool HttpCatalogRepository::hasGrundschutzCatalog(const QString &catalogVersion) const
 {
     int status = 0;

@@ -49,6 +49,7 @@ public:
 
     bool ensureGrundschutzCatalog(const QString &xmlPath);
     bool importCatalogFile(const QString &xmlPath);
+    void adoptCatalogVersion(const QString &version);
     QString catalogVersion() const;
 
 private:

@@ -539,7 +539,7 @@ object MainForm: TMainForm
     object mnuFile: TMenuItem
       Caption = 'Datei'
       object mnuImportCatalog: TMenuItem
-        Caption = 'IT-Grundschutz XML importieren'#8230
+        Caption = 'Katalog importieren'#8230
         OnClick = DoImportCatalog
       end
       object mnuNewProject: TMenuItem

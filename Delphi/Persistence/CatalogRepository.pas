@@ -16,6 +16,7 @@ type
     function ReplaceGrundschutzCatalog(const AImportResult: TGrundschutzImportResult;
       const ASourceXmlPath: string = ''): Boolean; override;
     function HasGrundschutzCatalog(const ACatalogVersion: string): Boolean; override;
+    function ActiveCatalogVersion: string; override;
     function LoadBausteine(AStandard: TStandardType; const ACatalogVersion: string): TArray<TBaustein>; override;
     function LoadRequirements(ABausteinDbId: Integer): TArray<TRequirement>; override;
     function LoadAllRequirements(AStandard: TStandardType; const ACatalogVersion: string): TArray<TRequirement>; override;
@@ -38,6 +39,7 @@ var
   B: TBaustein;
   R: TRequirement;
   BausteinId: Integer;
+  Std: string;
 begin
   Result := False;
   if not AImportResult.Success then
@@ -48,9 +50,18 @@ begin
     Q.Connection := FConnection;
     FConnection.StartTransaction;
     try
-      Q.ExecSQL('DELETE FROM requirements');
+      if Length(AImportResult.Bausteine) > 0 then
+        Std := StandardTypeToString(AImportResult.Bausteine[0].Standard)
+      else
+        Std := StandardTypeToString(stITGrundschutz);
+      Q.SQL.Text :=
+        'DELETE FROM requirements WHERE baustein_id IN (' +
+        'SELECT id FROM bausteine WHERE standard = :std AND catalog_version = :ver)';
+      Q.ParamByName('std').AsString := Std;
+      Q.ParamByName('ver').AsString := AImportResult.CatalogVersion;
+      Q.ExecSQL;
       Q.SQL.Text := 'DELETE FROM bausteine WHERE standard = :std AND catalog_version = :ver';
-      Q.ParamByName('std').AsString := StandardTypeToString(stITGrundschutz);
+      Q.ParamByName('std').AsString := Std;
       Q.ParamByName('ver').AsString := AImportResult.CatalogVersion;
       Q.ExecSQL;
       Q.SQL.Text :=
@@ -86,9 +97,9 @@ begin
         Q.ParamByName('wd').AsInteger := Ord(R.Withdrawn);
         Q.ExecSQL;
       end;
-      Q.SQL.Text :=
-        'INSERT INTO catalog_meta (key, value) VALUES (:k, :v) ' +
-        'ON CONFLICT(key) DO UPDATE SET value = excluded.value';
+      // UPSERT (ON CONFLICT) liefert auf der SQLite-Bibliothek von FireDAC
+      // "near ON: syntax error". REPLACE trifft den Primärschlüssel key.
+      Q.SQL.Text := 'INSERT OR REPLACE INTO catalog_meta (key, value) VALUES (:k, :v)';
       Q.ParamByName('k').AsString := 'grundschutz_version';
       Q.ParamByName('v').AsString := AImportResult.CatalogVersion;
       Q.ExecSQL;
@@ -107,6 +118,27 @@ begin
   end;
 end;
 
+function TCatalogRepository.ActiveCatalogVersion: string;
+var
+  Q: TFDQuery;
+begin
+  Result := '';
+  Q := TFDQuery.Create(nil);
+  try
+    Q.Connection := FConnection;
+    Q.SQL.Text := 'SELECT value FROM catalog_meta WHERE key = :k';
+    Q.ParamByName('k').AsString := 'grundschutz_version';
+    Q.Open;
+    if Q.Eof then
+      Exit;
+    Result := Q.Fields[0].AsString;
+    if not HasGrundschutzCatalog(Result) then
+      Result := '';
+  finally
+    Q.Free;
+  end;
+end;
+
 function TCatalogRepository.HasGrundschutzCatalog(const ACatalogVersion: string): Boolean;
 var
   Q: TFDQuery;
@@ -114,8 +146,7 @@ begin
   Q := TFDQuery.Create(nil);
   try
     Q.Connection := FConnection;
-    Q.SQL.Text := 'SELECT COUNT(*) FROM bausteine WHERE standard = :std AND catalog_version = :ver';
-    Q.ParamByName('std').AsString := StandardTypeToString(stITGrundschutz);
+    Q.SQL.Text := 'SELECT COUNT(*) FROM bausteine WHERE catalog_version = :ver';
     Q.ParamByName('ver').AsString := ACatalogVersion;
     Q.Open;
     Result := Q.Fields[0].AsInteger > 0;
@@ -137,9 +168,14 @@ begin
     Q.Connection := FConnection;
     Q.SQL.Text :=
       'SELECT id, external_id, title, group_name FROM bausteine ' +
-      'WHERE standard = :std AND catalog_version = :ver ORDER BY group_name, external_id';
-    Q.ParamByName('std').AsString := StandardTypeToString(AStandard);
+      'WHERE catalog_version = :ver AND standard = COALESCE(' +
+      '(SELECT b2.standard FROM bausteine b2 WHERE b2.catalog_version = :ver2 AND b2.standard = :std LIMIT 1), ' +
+      '(SELECT b3.standard FROM bausteine b3 WHERE b3.catalog_version = :ver3 LIMIT 1)) ' +
+      'ORDER BY group_name, external_id';
     Q.ParamByName('ver').AsString := ACatalogVersion;
+    Q.ParamByName('ver2').AsString := ACatalogVersion;
+    Q.ParamByName('std').AsString := StandardTypeToString(AStandard);
+    Q.ParamByName('ver3').AsString := ACatalogVersion;
     Q.Open;
     while not Q.Eof do
     begin
@@ -215,9 +251,14 @@ begin
       'SELECT r.id, r.baustein_id, r.standard, r.external_id, r.baustein_external_id, ' +
       'r.title, r.text, r.level, r.responsible_role, r.withdrawn ' +
       'FROM requirements r JOIN bausteine b ON r.baustein_id = b.id ' +
-      'WHERE r.standard = :std AND b.catalog_version = :ver ORDER BY r.external_id';
-    Q.ParamByName('std').AsString := StandardTypeToString(AStandard);
+      'WHERE b.catalog_version = :ver AND b.standard = COALESCE(' +
+      '(SELECT b2.standard FROM bausteine b2 WHERE b2.catalog_version = :ver2 AND b2.standard = :std LIMIT 1), ' +
+      '(SELECT b3.standard FROM bausteine b3 WHERE b3.catalog_version = :ver3 LIMIT 1)) ' +
+      'ORDER BY r.external_id';
     Q.ParamByName('ver').AsString := ACatalogVersion;
+    Q.ParamByName('ver2').AsString := ACatalogVersion;
+    Q.ParamByName('std').AsString := StandardTypeToString(AStandard);
+    Q.ParamByName('ver3').AsString := ACatalogVersion;
     Q.Open;
     while not Q.Eof do
     begin
