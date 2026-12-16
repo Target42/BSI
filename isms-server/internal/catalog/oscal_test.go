@@ -37,6 +37,9 @@ func TestImportOSCALCatalog(t *testing.T) {
 	if child.ExternalID != "GC.1.1.1" || child.Level != "Erhöht" || child.BausteinExternalID != "GC.1" {
 		t.Fatalf("child: %+v", child)
 	}
+	if child.Text != "Die Leitlinie ist der Leitung freigegeben." {
+		t.Fatalf("label param: %q", child.Text)
+	}
 }
 
 func TestImportOSCALProfileIsRejected(t *testing.T) {

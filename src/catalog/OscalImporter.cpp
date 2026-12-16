@@ -62,6 +62,11 @@ QHash<QString, QString> mergeParams(const QHash<QString, QString> &inherited, co
         }
         if (!parts.isEmpty())
             out.insert(id, parts.join(QStringLiteral(", ")));
+        else {
+            const QString label = param.value(QStringLiteral("label")).toString().trimmed();
+            if (!label.isEmpty())
+                out.insert(id, label);
+        }
     }
     return out;
 }

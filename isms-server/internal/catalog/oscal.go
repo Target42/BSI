@@ -173,7 +173,7 @@ func mergeParams(inherited map[string]string, params []oscalParam) map[string]st
 	}
 	for _, param := range params {
 		id := strings.TrimSpace(param.ID)
-		if id == "" || len(param.Values) == 0 {
+		if id == "" {
 			continue
 		}
 		parts := make([]string, 0, len(param.Values))
@@ -185,6 +185,12 @@ func mergeParams(inherited map[string]string, params []oscalParam) map[string]st
 		}
 		if len(parts) > 0 {
 			out[id] = strings.Join(parts, ", ")
+			continue
+		}
+		// Grundschutz++ trägt den einzusetzenden Text im label.
+		// values überschreibt das, wenn ein Profil einen konkreten Wert setzt.
+		if label := strings.TrimSpace(param.Label); label != "" {
+			out[id] = label
 		}
 	}
 	return out

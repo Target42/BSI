@@ -302,21 +302,30 @@ begin
       Continue;
     Param := TJSONObject(AParams.Items[I]);
     Id := Trim(JsonText(Param, 'id'));
-    if (Id = '') or not (Param.GetValue('values') is TJSONArray) then
+    if Id = '' then
       Continue;
-    Values := TJSONArray(Param.GetValue('values'));
     SetLength(Parts, 0);
-    for J := 0 to Values.Count - 1 do
+    if Param.GetValue('values') is TJSONArray then
     begin
-      Text := Trim(Values.Items[J].Value);
-      if Text <> '' then
+      Values := TJSONArray(Param.GetValue('values'));
+      for J := 0 to Values.Count - 1 do
       begin
-        SetLength(Parts, Length(Parts) + 1);
-        Parts[High(Parts)] := Text;
+        Text := Trim(Values.Items[J].Value);
+        if Text <> '' then
+        begin
+          SetLength(Parts, Length(Parts) + 1);
+          Parts[High(Parts)] := Text;
+        end;
       end;
     end;
     if Length(Parts) > 0 then
-      Result.AddOrSetValue(Id, string.Join(', ', Parts));
+      Result.AddOrSetValue(Id, string.Join(', ', Parts))
+    else
+    begin
+      Text := Trim(JsonText(Param, 'label'));
+      if Text <> '' then
+        Result.AddOrSetValue(Id, Text);
+    end;
   end;
 end;
 

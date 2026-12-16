@@ -43,8 +43,11 @@
                     "props": [
                       {"name": "sec_level", "value": "erhöht"}
                     ],
+                    "params": [
+                      {"id": "gc.1.1.1-prm1", "label": "der Leitung"}
+                    ],
                     "parts": [
-                      {"name": "statement", "prose": "Die Leitlinie ist freigegeben."}
+                      {"name": "statement", "prose": "Die Leitlinie ist {{ insert: param, gc.1.1.1-prm1 }} freigegeben."}
                     ]
                   }
                 ]
