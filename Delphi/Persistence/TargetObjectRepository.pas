@@ -361,9 +361,8 @@ begin
       Exit(True);
     end;
     Q.SQL.Text :=
-      'INSERT INTO baustein_applicability (project_id, target_object_id, baustein_id, status) ' +
-      'VALUES (:pid, :tid, :bid, :status) ' +
-      'ON CONFLICT(project_id, target_object_id, baustein_id) DO UPDATE SET status = excluded.status';
+      'INSERT OR REPLACE INTO baustein_applicability (project_id, target_object_id, baustein_id, status) ' +
+      'VALUES (:pid, :tid, :bid, :status)';
     Q.ParamByName('pid').AsInteger := AApplicability.ProjectId;
     Q.ParamByName('tid').AsInteger := AApplicability.TargetObjectId;
     Q.ParamByName('bid').AsInteger := AApplicability.BausteinDbId;
@@ -421,9 +420,8 @@ begin
       Exit(True);
     end;
     Q.SQL.Text :=
-      'INSERT INTO baustein_deviations (project_id, target_object_id, baustein_id, note) ' +
-      'VALUES (:pid, :tid, :bid, :note) ' +
-      'ON CONFLICT(project_id, target_object_id, baustein_id) DO UPDATE SET note = excluded.note';
+      'INSERT OR REPLACE INTO baustein_deviations (project_id, target_object_id, baustein_id, note) ' +
+      'VALUES (:pid, :tid, :bid, :note)';
     Q.ParamByName('pid').AsInteger := AProjectId;
     Q.ParamByName('tid').AsInteger := ATargetObjectId;
     Q.ParamByName('bid').AsInteger := ABausteinDbId;

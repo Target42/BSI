@@ -97,9 +97,9 @@ begin
         Q.ParamByName('wd').AsInteger := Ord(R.Withdrawn);
         Q.ExecSQL;
       end;
-      Q.SQL.Text :=
-        'INSERT INTO catalog_meta (key, value) VALUES (:k, :v) ' +
-        'ON CONFLICT(key) DO UPDATE SET value = excluded.value';
+      // UPSERT (ON CONFLICT) liefert auf der SQLite-Bibliothek von FireDAC
+      // "near ON: syntax error". REPLACE trifft den Primärschlüssel key.
+      Q.SQL.Text := 'INSERT OR REPLACE INTO catalog_meta (key, value) VALUES (:k, :v)';
       Q.ParamByName('k').AsString := 'grundschutz_version';
       Q.ParamByName('v').AsString := AImportResult.CatalogVersion;
       Q.ExecSQL;
