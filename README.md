@@ -1,3 +1,5 @@
+**Für Nichttechniker:** [Idee und Vorteile](Idee-und-Vorteile.md) — wozu dieses Projekt da ist und welchen Nutzen es bringt.
+
 # ISMS
 
 IT-Grundschutz mit Web-Oberfläche, Qt-Client und Delphi-Client. Der Server ist eine Go-Binary mit PostgreSQL. Die Web-Oberfläche steckt in der Binary. Desktop-Clients werden getrennt gebaut und optional zum Download angeboten.
