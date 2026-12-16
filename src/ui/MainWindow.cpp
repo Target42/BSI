@@ -458,7 +458,7 @@ void MainWindow::buildUi()
     setCentralWidget(centerSplitter);
 
     auto *fileMenu = menuBar()->addMenu(tr("Datei"));
-    auto *importCatalogAction = fileMenu->addAction(tr("IT-Grundschutz XML importieren..."));
+    auto *importCatalogAction = fileMenu->addAction(tr("Katalog importieren..."));
     connect(importCatalogAction, &QAction::triggered, this, &MainWindow::importCatalog);
     fileMenu->addSeparator();
     auto *newProjectAction = fileMenu->addAction(tr("Neues Projekt..."));
@@ -1916,9 +1916,9 @@ void MainWindow::switchUserOrLogout()
     if (!m_context.ensureGrundschutzCatalog(AppPaths::defaultGrundschutzXml())) {
         const QString hint = m_context.isRemote()
                                  ? tr("Bitte den Katalog als Admin über "
-                                      "\"Datei → IT-Grundschutz XML importieren\" auf den Server laden.")
+                                      "\"Datei → Katalog importieren\" auf den Server laden.")
                                  : tr("Sie können den Katalog später über "
-                                      "\"Datei → IT-Grundschutz XML importieren\" laden.");
+                                      "\"Datei → Katalog importieren\" laden.");
         QMessageBox::warning(this, tr("Katalog"),
                              tr("%1\n\n%2").arg(m_context.lastError(), hint));
     }
@@ -1937,9 +1937,9 @@ void MainWindow::importCatalog()
 {
     const QString filePath = QFileDialog::getOpenFileName(
         this,
-        tr("IT-Grundschutz XML importieren"),
+        tr("Katalog importieren"),
         AppPaths::defaultGrundschutzXml(),
-        tr("XML Dateien (*.xml)"));
+        tr("Katalogdateien (*.xml *.json);;XML-Dateien (*.xml);;JSON-Dateien (*.json)"));
     if (filePath.isEmpty())
         return;
 
@@ -1953,8 +1953,11 @@ void MainWindow::importCatalog()
     } else {
         GrundschutzImporter importer;
         const GrundschutzImportResult importResult = importer.importFromFile(filePath);
-        if (importResult.success)
+        if (importResult.success) {
             ok = m_context.catalogRepository().replaceGrundschutzCatalog(importResult);
+            if (ok)
+                m_context.adoptCatalogVersion(importResult.catalogVersion);
+        }
         error = importResult.success ? m_context.catalogRepository().lastError()
                                      : importResult.errorMessage;
     }

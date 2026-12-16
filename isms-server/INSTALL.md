@@ -319,6 +319,6 @@ psql -U postgres -f scripts/setup-local-db.sql
 ## Hinweise
 
 - Logs Ubuntu: `journalctl -u isms-server`. Windows/NSSM: `%ProgramData%\ISMS\logs\`.
-- Katalog-Import nur beim **ersten** Start, wenn die DB noch leer ist. Später: Client **Datei → IT-Grundschutz XML importieren**.
+- Katalog-Import nur beim **ersten** Start, wenn die DB noch leer ist. Später: Client **Datei → Katalog importieren** (XML-Kompendium oder aufgelöster OSCAL-Katalog).
 - HTTPS: Reverse Proxy (nginx), Backend `127.0.0.1:8098`. Subdomain: `deploy/nginx-isms.conf` bzw. `isms-setup-nginx subdomain <host>`, Client-URL `https://<host>`. Pfad-Prefix: `deploy/nginx-prefix.conf` bzw. `isms-setup-nginx prefix /isms`, Client-URL `https://<host>/isms`, `WEB_PUBLIC_BASE=/isms`. Dev-Zertifikat ohne Proxy: `scripts/generate-dev-cert.ps1` (siehe README).
 - Serverprogramm austauschen, ohne Neuinstallation: Abschnitt **Serverprogramm austauschen**.

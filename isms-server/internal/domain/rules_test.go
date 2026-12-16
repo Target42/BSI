@@ -14,6 +14,9 @@ func TestRequirementLevelApplies(t *testing.T) {
 		{"Standard", "Normal (Basis + Standard)", true},
 		{"Erhöht", "Normal (Basis + Standard)", false},
 		{"Erhöht", "Erhöht (Basis + Standard + Erhöht)", true},
+		{"normal-SdT", "Basis-Anforderungen", true},
+		{"normal-SdT", "Normal (Basis + Standard)", true},
+		{"Erhöht", "Basis-Anforderungen", false},
 	}
 
 	for _, tc := range tests {

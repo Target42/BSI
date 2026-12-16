@@ -29,7 +29,7 @@ const (
 // RequirementLevelApplies mirrors ProtectionNeed logic from the Qt client.
 func RequirementLevelApplies(level, protectionNeed string) bool {
 	switch level {
-	case "Unbekannt", "":
+	case "Unbekannt", "", "normal-SdT":
 		return true
 	}
 

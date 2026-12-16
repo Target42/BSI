@@ -75,7 +75,8 @@ inline Baustein bausteinFromJson(const QJsonObject &obj)
 {
     Baustein baustein;
     baustein.id = obj.value(QStringLiteral("id")).toInt();
-    baustein.standard = StandardType::ITGrundschutz;
+    const QString standard = obj.value(QStringLiteral("standard")).toString();
+    baustein.standard = standard.isEmpty() ? StandardType::ITGrundschutz : standardTypeFromString(standard);
     baustein.externalId = obj.value(QStringLiteral("externalId")).toString();
     baustein.title = obj.value(QStringLiteral("title")).toString();
     baustein.groupName = obj.value(QStringLiteral("groupName")).toString();
@@ -88,18 +89,13 @@ inline Requirement requirementFromJson(const QJsonObject &obj)
     Requirement requirement;
     requirement.id = obj.value(QStringLiteral("id")).toInt();
     requirement.bausteinDbId = obj.value(QStringLiteral("bausteinId")).toInt();
-    requirement.standard = StandardType::ITGrundschutz;
+    const QString standard = obj.value(QStringLiteral("standard")).toString();
+    requirement.standard = standard.isEmpty() ? StandardType::ITGrundschutz : standardTypeFromString(standard);
     requirement.externalId = obj.value(QStringLiteral("externalId")).toString();
     requirement.bausteinExternalId = obj.value(QStringLiteral("bausteinExternalId")).toString();
     requirement.title = obj.value(QStringLiteral("title")).toString();
     requirement.text = obj.value(QStringLiteral("text")).toString();
-    const QString level = obj.value(QStringLiteral("level")).toString();
-    if (level == QStringLiteral("Basis"))
-        requirement.level = RequirementLevel::Basis;
-    else if (level == QStringLiteral("Standard"))
-        requirement.level = RequirementLevel::Standard;
-    else if (level == QStringLiteral("Erhöht"))
-        requirement.level = RequirementLevel::Erhoeht;
+    requirement.level = requirementLevelFromString(obj.value(QStringLiteral("level")).toString());
     requirement.responsibleRole = obj.value(QStringLiteral("responsibleRole")).toString();
     requirement.withdrawn = obj.value(QStringLiteral("withdrawn")).toBool();
     return requirement;

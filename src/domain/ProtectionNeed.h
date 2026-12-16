@@ -79,7 +79,7 @@ inline ProtectionNeed protectionNeedFromCiaLevels(CiaLevel confidentiality, CiaL
 
 inline bool requirementLevelApplies(RequirementLevel level, ProtectionNeed need)
 {
-    if (level == RequirementLevel::Unknown)
+    if (level == RequirementLevel::Unknown || level == RequirementLevel::NormalSdT)
         return true;
 
     switch (need) {

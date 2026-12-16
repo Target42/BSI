@@ -27,7 +27,8 @@ bool AppContext::initializeLocal()
     m_projectRepository = std::make_unique<ProjectRepository>(m_database->connection());
     m_targetObjectRepository = std::make_unique<TargetObjectRepository>(m_database->connection());
     m_measureRepository = std::make_unique<MeasureRepository>(m_database->connection());
-    m_catalogVersion = QStringLiteral("2023");
+    const QString active = m_catalogRepository->activeCatalogVersion();
+    m_catalogVersion = active.isEmpty() ? QStringLiteral("2023") : active;
     return true;
 }
 
@@ -186,6 +187,7 @@ bool AppContext::ensureGrundschutzCatalog(const QString &xmlPath)
         return false;
     }
 
+    adoptCatalogVersion(importResult.catalogVersion);
     return true;
 }
 
@@ -209,7 +211,15 @@ bool AppContext::importCatalogFile(const QString &xmlPath)
             m_lastError = doc.object().value(QStringLiteral("message")).toString();
         return false;
     }
+    if (doc.isObject())
+        adoptCatalogVersion(doc.object().value(QStringLiteral("catalogVersion")).toString());
     return true;
+}
+
+void AppContext::adoptCatalogVersion(const QString &version)
+{
+    if (!version.trimmed().isEmpty())
+        m_catalogVersion = version.trimmed();
 }
 
 QString AppContext::catalogVersion() const

@@ -6,13 +6,13 @@ uses
   System.SysUtils, System.Generics.Collections, System.DateUtils;
 
 type
-  TStandardType = (stITGrundschutz, stISO27001);
+  TStandardType = (stITGrundschutz, stISO27001, stGrundschutzPP);
   TAssessmentStatus = (asOpen, asPartial, asFulfilled, asNotApplicable);
   TApplicabilityStatus = (apUndefined, apRequired, apPossible, apNotApplicable);
   TProtectionNeed = (pnBasisOnly, pnNormal, pnElevated);
   TCiaLevel = (clNormal, clHigh, clVeryHigh);
   TTargetObjectType = (totScope, totProcess, totApplication, totITSystem, totNetwork, totInfrastructure);
-  TRequirementLevel = (rlUnknown, rlBasis, rlStandard, rlErhoeht);
+  TRequirementLevel = (rlUnknown, rlBasis, rlStandard, rlErhoeht, rlNormalSdT);
   TMeasureStatus = (msOpen, msInProgress, msDone);
 
   TProject = record
@@ -433,6 +433,7 @@ begin
   case AValue of
     stITGrundschutz: Result := 'IT-Grundschutz';
     stISO27001: Result := 'ISO 27001';
+    stGrundschutzPP: Result := 'Grundschutz++';
   else
     Result := 'Unbekannt';
   end;
@@ -442,6 +443,8 @@ function StandardTypeFromString(const AValue: string): TStandardType;
 begin
   if (AValue = 'ISO 27001') or (AValue = 'ISO27001') then
     Exit(stISO27001);
+  if AValue = 'Grundschutz++' then
+    Exit(stGrundschutzPP);
   Result := stITGrundschutz;
 end;
 
@@ -876,6 +879,7 @@ begin
     rlBasis: Result := 'Basis';
     rlStandard: Result := 'Standard';
     rlErhoeht: Result := S_Erhoeht;
+    rlNormalSdT: Result := 'normal-SdT';
   else
     Result := 'Unbekannt';
   end;
@@ -889,6 +893,7 @@ begin
   if Normalized = 'Basis' then Exit(rlBasis);
   if Normalized = 'Standard' then Exit(rlStandard);
   if SameText(Normalized, S_Erhoeht) then Exit(rlErhoeht);
+  if Normalized = 'normal-SdT' then Exit(rlNormalSdT);
   Result := rlUnknown;
 end;
 
@@ -933,7 +938,7 @@ end;
 
 function RequirementLevelApplies(ALevel: TRequirementLevel; ANeed: TProtectionNeed): Boolean;
 begin
-  if ALevel = rlUnknown then
+  if (ALevel = rlUnknown) or (ALevel = rlNormalSdT) then
     Exit(True);
   case ANeed of
     pnBasisOnly:

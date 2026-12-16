@@ -11,6 +11,7 @@ type
     function ReplaceGrundschutzCatalog(const AImportResult: TGrundschutzImportResult;
       const ASourceXmlPath: string = ''): Boolean; virtual; abstract;
     function HasGrundschutzCatalog(const ACatalogVersion: string): Boolean; virtual; abstract;
+    function ActiveCatalogVersion: string; virtual; abstract;
     function LoadBausteine(AStandard: TStandardType; const ACatalogVersion: string): TArray<TBaustein>; virtual; abstract;
     function LoadRequirements(ABausteinDbId: Integer): TArray<TRequirement>; virtual; abstract;
     function LoadAllRequirements(AStandard: TStandardType; const ACatalogVersion: string): TArray<TRequirement>; virtual; abstract;

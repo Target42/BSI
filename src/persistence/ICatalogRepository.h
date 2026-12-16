@@ -15,6 +15,7 @@ public:
 
     virtual bool replaceGrundschutzCatalog(const GrundschutzImportResult &importResult) = 0;
     virtual bool hasGrundschutzCatalog(const QString &catalogVersion) const = 0;
+    virtual QString activeCatalogVersion() const = 0;
 
     virtual QList<Baustein> loadBausteine(StandardType standard, const QString &catalogVersion) const = 0;
     virtual QList<Requirement> loadRequirements(int bausteinDbId) const = 0;

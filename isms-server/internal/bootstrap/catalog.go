@@ -22,15 +22,22 @@ func EnsureGrundschutzCatalog(ctx context.Context, store *repository.Store, cfg 
 
 	xmlPath := ResolveCatalogXMLPath(cfg.CatalogXMLPath)
 	if xmlPath == "" {
-		slog.Warn("no IT-Grundschutz catalog in database and no XML file found",
-			"hint", "set CATALOG_XML_PATH or place XML_Kompendium_2023.xml in Documents or isms-server/catalog/")
+		slog.Warn("no catalog in database and no catalog file found",
+			"hint", "set CATALOG_XML_PATH to XML_Kompendium_2023.xml or a resolved Grundschutz++ OSCAL catalog")
 		return nil
 	}
 
-	slog.Info("importing IT-Grundschutz catalog", "file", xmlPath, "version", cfg.CatalogVersion)
+	slog.Info("importing catalog", "file", xmlPath, "configuredVersion", cfg.CatalogVersion)
 	result := catalog.ImportFromFile(xmlPath)
 	if !result.Success {
 		slog.Warn("catalog import failed", "error", result.ErrorMessage)
+		return nil
+	}
+	already, err := store.HasCatalog(ctx, result.CatalogVersion)
+	if err != nil {
+		return err
+	}
+	if already {
 		return nil
 	}
 

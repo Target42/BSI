@@ -7,7 +7,8 @@ enum class RequirementLevel {
     Unknown = 0,
     Basis,
     Standard,
-    Erhoeht
+    Erhoeht,
+    NormalSdT
 };
 
 inline QString requirementLevelToString(RequirementLevel level)
@@ -19,6 +20,8 @@ inline QString requirementLevelToString(RequirementLevel level)
         return QStringLiteral("Standard");
     case RequirementLevel::Erhoeht:
         return QStringLiteral("Erhöht");
+    case RequirementLevel::NormalSdT:
+        return QStringLiteral("normal-SdT");
     case RequirementLevel::Unknown:
     default:
         return QStringLiteral("Unbekannt");
@@ -33,6 +36,19 @@ inline RequirementLevel requirementLevelFromSectionTitle(const QString &title)
         return RequirementLevel::Standard;
     if (title == QStringLiteral("Anforderungen bei erhöhtem Schutzbedarf"))
         return RequirementLevel::Erhoeht;
+    return RequirementLevel::Unknown;
+}
+
+inline RequirementLevel requirementLevelFromString(const QString &value)
+{
+    if (value == QStringLiteral("Basis"))
+        return RequirementLevel::Basis;
+    if (value == QStringLiteral("Standard"))
+        return RequirementLevel::Standard;
+    if (value == QStringLiteral("Erhöht"))
+        return RequirementLevel::Erhoeht;
+    if (value == QStringLiteral("normal-SdT"))
+        return RequirementLevel::NormalSdT;
     return RequirementLevel::Unknown;
 }
 

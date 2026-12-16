@@ -1,4 +1,5 @@
 #include "GrundschutzImporter.h"
+#include "OscalImporter.h"
 #include "XmlTextExtractor.h"
 
 #include <QDomDocument>
@@ -35,6 +36,10 @@ GrundschutzImportResult GrundschutzImporter::importFromFile(const QString &fileP
         result.errorMessage = QStringLiteral("Datei konnte nicht geöffnet werden: %1").arg(filePath);
         return result;
     }
+    if (file.peek(3) == QByteArrayLiteral("\xEF\xBB\xBF"))
+        file.read(3);
+    if (file.peek(64).trimmed().startsWith('{'))
+        return importOscalCatalog(file.readAll());
 
     QDomDocument doc;
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)

@@ -14,12 +14,20 @@ func (s *Store) ReplaceGrundschutzCatalog(ctx context.Context, result catalog.Im
 	}
 	defer tx.Rollback(ctx)
 
-	if _, err := tx.Exec(ctx, `DELETE FROM requirements`); err != nil {
+	standard := result.Standard
+	if standard == "" {
+		standard = catalog.StandardITGrundschutz
+	}
+	if _, err := tx.Exec(ctx, `
+		DELETE FROM requirements
+		WHERE baustein_id IN (
+			SELECT id FROM bausteine WHERE standard = $1 AND catalog_version = $2
+		)`, standard, result.CatalogVersion); err != nil {
 		return err
 	}
 	if _, err := tx.Exec(ctx, `
 		DELETE FROM bausteine WHERE standard = $1 AND catalog_version = $2`,
-		catalog.StandardITGrundschutz, result.CatalogVersion); err != nil {
+		standard, result.CatalogVersion); err != nil {
 		return err
 	}
 

@@ -61,7 +61,7 @@
         {{end}}
       {{else}}
         {{if not .CatalogGroups}}
-          <p class="muted">Kein Katalog für Version {{.SelectedVersion}}. Administratoren können unten XML einspielen.</p>
+          <p class="muted">Kein Katalog für Version {{.SelectedVersion}}. Administratoren können unten eine Katalogdatei einspielen.</p>
         {{else}}
           <p class="muted">{{.BausteinCount}} Bausteine in {{len .CatalogGroups}} Kapiteln, wie im Desktop-Client. Kapitel auf- und zuklappen.</p>
           <div class="tree" data-layout="board">
@@ -85,12 +85,12 @@
       <h2>Katalog einspielen</h2>
       <form class="card" method="post" action="{{href "/catalog/import"}}" enctype="multipart/form-data">
         {{template "csrf" .}}
-        <p class="muted">Ersetzt den IT-Grundschutz-Katalog auf dem Server (XML-Kompendium). Bestehende Projekte behalten ihre Katalogversion.</p>
+        <p class="muted">Spielt eine Katalogversion ein: das XML-Kompendium Edition 2023 oder den aufgelösten OSCAL-Katalog Grundschutz++. Eine schon vorhandene andere Version bleibt erhalten. Bestehende Projekte behalten ihre Katalogversion.</p>
         <div class="field">
-          <label for="file">XML-Datei</label>
-          <input id="file" name="file" type="file" accept=".xml,application/xml,text/xml" required>
+          <label for="file">Katalogdatei</label>
+          <input id="file" name="file" type="file" accept=".xml,.json,application/xml,application/json,text/xml" required>
         </div>
-        <button class="btn" type="submit">XML importieren</button>
+        <button class="btn" type="submit">Katalog importieren</button>
       </form>
       {{end}}
     </main>

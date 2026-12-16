@@ -257,7 +257,7 @@ Voraussetzungen: PostgreSQL läuft, Server gestartet (`go run ./cmd/isms-server`
 
 ### 5. Admin
 
-- [ ] **Datei → IT-Grundschutz XML importieren** (nur Admin) → Katalog auf Server aktualisiert
+- [ ] **Datei → Katalog importieren** (nur Admin) → Katalog auf Server aktualisiert. XML-Kompendium oder aufgelöster OSCAL-Katalog (`Grundschutz++-resolved_catalog.json`)
 
 ### 6. Sitzung & Sicherheit
 

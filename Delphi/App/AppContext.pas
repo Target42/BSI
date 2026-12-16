@@ -8,7 +8,7 @@ interface
 
 uses
 
-  System.SysUtils, IsmsDomain, AppSettings, AppPaths, IsmsDatabase,
+  System.SysUtils, System.JSON, IsmsDomain, AppSettings, AppPaths, IsmsDatabase,
 
   RepositoryBase, CatalogRepository, ProjectRepository, TargetObjectRepository, MeasureRepository,
 
@@ -216,6 +216,10 @@ begin
   end;
 
   FCatalogRepo := TCatalogRepository.Create(FDatabase.Connection);
+
+  if FCatalogRepo.ActiveCatalogVersion <> '' then
+
+    FCatalogVersion := FCatalogRepo.ActiveCatalogVersion;
 
   FProjectRepo := TProjectRepository.Create(FDatabase.Connection);
 
@@ -482,6 +486,10 @@ begin
         Exit(False);
 
       end;
+
+      if (Doc is TJSONObject) and (TJSONObject(Doc).GetValue('catalogVersion') <> nil) then
+
+        FCatalogVersion := TJSONObject(Doc).GetValue('catalogVersion').Value;
 
       Result := True;
 

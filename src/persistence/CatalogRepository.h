@@ -12,6 +12,7 @@ public:
 
     bool replaceGrundschutzCatalog(const GrundschutzImportResult &importResult) override;
     bool hasGrundschutzCatalog(const QString &catalogVersion) const override;
+    QString activeCatalogVersion() const override;
 
     QList<Baustein> loadBausteine(StandardType standard, const QString &catalogVersion) const override;
     QList<Requirement> loadRequirements(int bausteinDbId) const override;
