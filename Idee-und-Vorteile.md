@@ -12,6 +12,38 @@ In der Praxis liegt diese Arbeit oft in Tabellen, in einem Programm auf einem ei
 
 Ein gemeinsamer Arbeitsplatz für genau diese Aufgabe. Ein Projekt bündelt den Sicherheitsverbund einer Organisation oder eines Bereichs. Mehrere Personen arbeiten gleichzeitig daran, im Browser. Die Daten liegen auf einem Server, den die Organisation selbst betreibt. Wer lieber mit einem Schreibtischprogramm arbeitet, nutzt eines für Windows oder Linux. Für die tägliche Sachbearbeitung reicht der Browser.
 
+## Einblick
+
+Die folgenden Aufnahmen stammen aus einem Demo-Projekt. Sie zeigen den Weg von der Übersicht bis zur einzelnen Anforderung.
+
+![Projektübersicht](doc/screenshots/web-projekt.png)
+
+*Übersicht eines Projekts: Fortschritt, offene Punkte, überfällige Fristen und Maßnahmen.*
+
+![Arbeitsplatz](doc/screenshots/web-arbeitsplatz.png)
+
+*Arbeitsplatz im Browser: Bausteine, Laufzettel und Stand der Anforderungen.*
+
+![Bewertung](doc/screenshots/web-bewertung.png)
+
+*Eine Anforderung bewerten und die fehlende Maßnahme festhalten.*
+
+![Cockpit](doc/screenshots/web-cockpit.png)
+
+*Maßnahmen im Blick: Status, Zuständigkeit und Frist.*
+
+![Bericht](doc/screenshots/web-bericht.png)
+
+*Soll-Ist-Stand für Leitung und Prüfung.*
+
+![Qt-Client](doc/screenshots/qt-arbeitsplatz.png)
+
+*Derselbe Stand im Qt-Client.*
+
+![Delphi-Client](doc/screenshots/delphi-arbeitsplatz.png)
+
+*Derselbe Stand im Delphi-Client.*
+
 ## So läuft die Arbeit
 
 Ein Projekt beginnt mit dem, was geschützt werden soll: Geschäftsprozesse, Anwendungen, IT-Systeme, Netze, Räume und andere Infrastruktur. Diese Bereiche hängen in einer Struktur, vom gesamten Verbund bis zum einzelnen System. Für jeden Bereich wird festgehalten, wie schwer es wäre, wenn Informationen an Unbefugte gelangen, verändert werden oder ausfallen. Daraus ergibt sich, wie tief die Prüfung gehen muss.

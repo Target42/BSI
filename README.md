@@ -6,6 +6,50 @@ IT-Grundschutz mit Web-Oberfläche, Qt-Client und Delphi-Client. Der Server ist 
 
 Ausführlich zu Umgebung, nginx und API: [isms-server/INSTALL.md](isms-server/INSTALL.md), [isms-server/README.md](isms-server/README.md).
 
+## Oberfläche
+
+Die Aufnahmen zeigen das Demo-Projekt *Stadtwerke Musterstadt*: Verbund, Bewertung, Maßnahmen und Bericht. Dieselben Daten erscheinen im Browser und in den Desktop-Clients.
+
+![Startseite mit öffentlichem Demo-Projekt](doc/screenshots/web-start.png)
+
+*Startseite: öffentliches Projekt ohne Konto lesbar.*
+
+![Projektübersicht mit Fortschritt](doc/screenshots/web-projekt.png)
+
+*Projektübersicht: Fortschritt, offene Anforderungen, überfällige Punkte und Maßnahmen.*
+
+![Arbeitsplatz im Browser](doc/screenshots/web-arbeitsplatz.png)
+
+*Arbeitsplatz: Bausteine am Zielobjekt, Laufzettel und Anforderungsstand.*
+
+![Bewertung einer Anforderung](doc/screenshots/web-bewertung.png)
+
+*Bewertung: Stand, Zuständigkeit, Frist, Notiz und Maßnahme zu SYS.1.3.A8.*
+
+![Maßnahmen-Cockpit](doc/screenshots/web-cockpit.png)
+
+*Maßnahmen-Cockpit: offene und überfällige Aufgaben mit Frist.*
+
+![Soll-Ist-Report](doc/screenshots/web-bericht.png)
+
+*Soll-Ist-Report: Suche, Filter, CSV und Druck.*
+
+![Aufgabenliste](doc/screenshots/web-aufgaben.png)
+
+*Meine Aufgaben: zugewiesene Zielobjekte, Bewertungen und Maßnahmen über alle Projekte.*
+
+![IT-Grundschutz-Katalog](doc/screenshots/web-katalog.png)
+
+*Katalog: Bausteine nach Kapiteln, Volltextsuche.*
+
+![Qt-Client am Datenbankserver](doc/screenshots/qt-arbeitsplatz.png)
+
+*Qt-Client: derselbe Arbeitsplatz unter Linux und Windows.*
+
+![Delphi-Client am Datenbankserver](doc/screenshots/delphi-arbeitsplatz.png)
+
+*Delphi-Client: Zielobjektbaum, Bausteine, Bewertung und Maßnahmen.*
+
 ## Nur Binaries
 
 Go 1.22 oder neuer. CGO ist nicht nötig, Windows kann die Linux-Binary mitbauen.
